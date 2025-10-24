@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, session
+from flask import Flask, render_template, request, session, redirect, url_for, flash
 import mysql.connector
 from mysql.connector import Error
 
@@ -24,7 +24,15 @@ def get_db_connection():
 
 @app.route('/')
 def index():
+     
+    if 'username' in session:
+        return render_template('home.html', username=session['username'])
     return render_template('login.html')
+
+@app.route('/loggout')
+def loggout():
+    session.pop('username', None)
+    return redirect(url_for('index'))
 
 @app.route('/login', methods=['POST'])
 def login():
@@ -47,7 +55,8 @@ def login():
 
             if user and user['password'] == password:
                 session["username"] = user['username']
-                return f'Inloggning lyckades! Välkommen {user["username"]}!'
+                flash('Inloggning lyckades! Välkommen!', 'success')
+                return redirect(url_for('index'))
             else:
                 return ('Ogiltigt användarnamn eller lösenord', 401)
             
